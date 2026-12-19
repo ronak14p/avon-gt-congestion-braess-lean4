@@ -1,0 +1,578 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,top=0.98in,bottom=1in,left=1.12in,right=1.12in,headheight=16pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,tikz}
+\usepackage[hidelinks]{hyperref}
+\definecolor{ink}{HTML}{182F48}
+\definecolor{sea}{HTML}{007872}
+\definecolor{clay}{HTML}{B04620}
+\hypersetup{pdftitle={When a bridge hurts more than once},pdfsubject={Finite atomic congestion games}}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\PoA}{\operatorname{PoA}}
+\newcommand{\p}{\epsilon}
+\newcommand{\NE}{\mathrm{NE}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\id}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\sect}[1]{\section[#1]{\color{ink}#1}}
+\newcommand{\lead}[1]{\par\medskip\noindent{\bfseries\color{sea}#1}\quad}
+\setlength{\parindent}{1.1em}
+\setlength{\parskip}{2.6pt}
+\setlength{\abovedisplayskip}{8pt}
+\setlength{\belowdisplayskip}{8pt}
+\linespread{1.11}\raggedbottom
+\begin{document}
+\thispagestyle{empty}
+\noindent{\large\color{sea}MATHEMATICAL GAME THEORY\hfill ATOMIC ROUTING}\par
+\vspace{8pt}\hrule height .7pt\vspace{20pt}
+\noindent{\huge\bfseries\color{ink}When a bridge hurts more than once}\par
+\vspace{8pt}
+\noindent{\large Parity, sharp inefficiency and discrete tolls on a Wheatstone network}\par
+\vspace{16pt}
+\noindent{\bfseries Abstract}\par
+\noindent
+Six travelers face a new bridge. As the constant delay on the outer routes
+increases, the bridge can raise total equilibrium delay on six disjoint
+intervals. In general, with $n\ge4$ unit travelers, each positive bridge
+load contributes one interval, and all $n$ intervals separate exactly when the bridge slope exceeds $\lfloor n/2\rfloor$ for harm at some equilibrium. We
+give exact endpoints, including the distinction between harm at some
+equilibrium and harm at every equilibrium. We then maximize the pure
+price of anarchy over the outer delay for each fixed bridge slope.
+The maximum occurs at the first parameter admitting full bridge use.
+Its value has a two-progression formula and a parity-sensitive uniform
+bound $4n^2/(3n^2+(n\bmod 2))$. Charging each traveler the delay
+imposed on the other users of each edge implements precisely the social
+minimizers. Any other common scaling fails for some outer delay.
+We give rational proofs and machine-checked certificates for the main
+inequalities.
+\sect{The question}
+Classical Braess examples compare a network with and without a link
+\cite{braess}. A more diagnostic question is how many times that
+comparison can reverse as one varies a \emph{single} cost parameter.
+A discrete traveler can make the bridge substantially slower for the
+travelers already using it. Between successive entries the number on the
+bridge stays fixed, and the unbridged network absorbs more of any increase
+in outer delay. These two effects act in opposite directions.
+
+We isolate them in a directed four-vertex family. Fix the population,
+normalize two slopes to one, and hold the bridge slope $g$ fixed.
+The parameter $d$ is the constant delay on each of the two other
+edges. Harm means strictly greater \emph{total physical delay} at a
+pure equilibrium after the link opens. Individual travelers need not
+all lose. We retain indifference throughout.
+
+The equilibrium calculation occupies Sections 2--4. Sections 5--6 count
+and illustrate the reversals. Sections 7--8 locate the worst efficiency
+ratio and compare a series-parallel family. The last two sections describe
+verification and place the results in context.
+\newpage
+\sect{Exact potentials and discrete external costs}
+Consider a finite set of players and finite resources. Player $i$ chooses an
+action from a nonempty finite menu. Its incidence on edge $e$ is
+$X_{ie}\in\{0,1\}$. At profile $s$ write $x_e=\sum_i X_{ie}$, and set
+\[
+ c_i(s)=\sum_e X_{ie}\ell_e(x_e),\qquad
+ C(s)=\sum_e x_e\ell_e(x_e),\qquad
+ \Phi(s)=\sum_e\sum_{j=1}^{x_e}\ell_e(j).
+\]
+The first two quantities are a private bill and total delay. Summing the
+private bills gives $C$. The value assigned to $\ell_e(0)$ is immaterial.
+A pure Nash equilibrium has no strictly cheaper unilateral replacement.
+An exact cost potential reproduces each deviator's signed bill difference.
+
+\begin{lem}[Rosenthal identity and normalization]\label{gen}
+A function $P$ is an exact cost potential if and only if $P-\Phi$ is
+constant on the product of menus. Pure equilibria are exactly the
+unilateral local minima of $\Phi$, and at least one exists.
+\end{lem}
+\begin{proof}
+Fix all other players. On an edge they load to $k$, participation adds
+$\ell_e(k+1)$ to both the primitive and the deviator's bill. Taking the
+difference between two choices and summing proves exactness
+\cite{rosenthal}. Every unilateral difference of $P-\Phi$ is therefore
+zero exactly when $P$ is exact. Any pair of profiles is connected by
+changing one coordinate at a time. This proves the equivalence.
+The signs of deviations now give the local test, and a finite nonempty
+profile space has a global minimum.
+\end{proof}
+
+\lead{What toll does exact accounting require?}
+Put $L_e(k)=k\ell_e(k)$, with $L_e(0)=0$. Requiring the perceived
+edge primitive to be $L_e(k)$ at every load determines all positive-load
+prices uniquely by subtraction,
+\begin{equation}\label{mc}
+ p_e(k)=L_e(k)-L_e(k-1)
+ =\ell_e(k)+(k-1)\bigl(\ell_e(k)-\ell_e(k-1)\bigr).
+\end{equation}
+Conversely these increments telescope. For an affine delay $ak+b$,
+the toll is $a(k-1)$. Transfers are excluded from total delay.
+Edgewise uniqueness here prescribes the primitive on every edge.
+The weaker requirement of supporting one optimum on one network would
+allow many prices.
+
+Lemma~\ref{gen} makes $C$ an exact potential for these prices. This
+guarantees support for every optimum, but leaves open the possibility
+of other local minima \cite{meir}. We address this issue by deriving
+the complete set of unilateral inequalities.
+\newpage
+\sect{The network and its six deviations}
+Players travel from $s$ to $t$ along the indicated directions. Each
+label gives delay at load $k$. We take $n\ge4$, $g,d\ge0$. Arithmetic
+may be rational throughout. The order arguments also apply to real
+parameters.
+\begin{center}
+\begin{tikzpicture}[>=stealth,thick,ink]
+\node (s) at (0,0) {$s$}; \node (a) at (2.5,1.12) {$a$};
+\node (b) at (2.5,-1.12) {$b$}; \node (t) at (5,0) {$t$};
+\draw[->] (s)--node[above]{$k$}(a);
+\draw[->] (s)--node[below]{$d$}(b);
+\draw[->] (b)--node[below]{$k$}(t);
+\draw[->] (a)--node[above]{$d$}(t);
+\draw[->,sea,very thick] (a)--node[right]{$gk$}(b);
+\node[anchor=west,align=left] at (6.1,0)
+{$U=sat$\\[4pt]$L=sbt$\\[4pt]\textcolor{sea}{$Z=sabt$}};
+\end{tikzpicture}
+
+{\small\textbf{Figure 1.} Removing the central arc leaves two parallel two-edge paths.}
+\end{center}
+Let $z$ count bridge users, $u$ the load on $sa$ and $v$ that on $bt$.
+The three path populations are $n-v,n-u,z$. Hence $u+v=n+z$,
+$u,v\le n$. These constraints also suffice for feasibility. Symmetry
+permits $u\le v$. Under a toll multiplier $\tau\ge0$, the price on a
+unit-slope edge is $p(k)=(1+\tau)k-\tau$, on the bridge $gp(k)$.
+Only positive loads are billed.
+
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Source present & Destination & Condition precluding strict improvement\\
+\midrule
+$L$ if $u<n$ & $U$ & $p(v)\le p(u+1)$\\
+$U$ if $v<n$ & $L$ & $p(u)\le p(v+1)$\\
+$L$ if $u<n$ & $Z$ & $d\le p(u+1)+gp(z+1)$\\
+$U$ if $v<n$ & $Z$ & $d\le p(v+1)+gp(z+1)$\\
+$Z$ if $z>0$ & $U$ & $p(v)+gp(z)\le d$\\
+$Z$ if $z>0$ & $L$ & $p(u)+gp(z)\le d$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For example, a traveler switching from $L$ to $Z$ retains $bt$.
+Its load cancels. The traveler incurs both the new load $u+1$ and
+the new bridge load $z+1$. Evaluating either at the old load would
+move the thresholds.
+
+Write $l_j=\lfloor(n+j)/2\rfloor$, $k_j=\lceil(n+j)/2\rceil$,
+$\p_s=s\bmod 2$. Define
+\[
+ Q_j=l_j^2+k_j^2=\frac{(n+j)^2+\p_{n+j}}2,\qquad
+ W_d(j)=Q_j+gj^2+d(n-j).
+\]
+At each bridge load $j$, balancing $u,v$ minimizes their squared sum,
+strictly unless they already differ by at most one. Indeed moving one
+unit from $v$ to $u$ saves $2(v-u-1)$. Without the bridge only the
+first two tests apply. The equilibrium and optimal total are both
+$W_d(0)$.
+\newpage
+\sect{Equilibrium, optimum and toll calibration}
+For $1\le j\le n$ put
+\[
+ T_j(\tau)=k_j+gj+\tau(k_j-1+g(j-1)),\quad
+ A_j=T_j(0),\qquad B_j=T_j(1)=2A_j-1-g.
+\]
+Use sentinels $T_0=-\infty,\ T_{n+1}=+\infty$ for comparisons only.
+Every schedule is nondecreasing. For a sequence $T$, write
+$L(T)=\#\{j:T_j<d\}$ and $R(T)=\#\{j:T_j\le d\}$ over positive
+indices through $n$.
+
+\begin{thm}[Complete load correspondence]\label{band}
+The equilibria at multiplier $\tau$ are precisely the balanced loads
+with $T_z(\tau)\le d\le T_{z+1}(\tau)$. Thus their bridge counts form
+the integer interval $[L(T),R(T)]$. At $\tau=1$ these profiles are
+exactly all social optima. No other common multiplier has this property
+for all $d$, even at fixed $n,g$.
+\end{thm}
+\begin{proof}
+The first two tests force $v\le u+1$, including the case $u=n$.
+The balanced loads are $u=l_z,v=k_z$. If $z<n$ the binding entry
+test uses $u+1=k_{z+1}$, and if $z>0$ the binding exit test uses $v$.
+The other tests follow by monotonicity. This proves the band and its
+converse. Counting the two kinds of inequalities gives its endpoints.
+
+Adding one unit raises the smaller load to $k_j$, so
+$Q_j-Q_{j-1}=2k_j-1$. Hence $W_d(j)-W_d(j-1)=B_j-d$.
+For nondecreasing differences the two neighbor tests imply global
+minimality by summation in both directions. Necessity follows by
+comparison with neighbors. Strict improvement by balancing excludes
+all other splits.
+
+Finally $T_n(\tau)-B_n=(\tau-1)(1+g)(n-1)$. If this is nonzero,
+choose $d$ halfway between the two thresholds. Full bridge use then
+belongs to precisely one of the equilibrium and optimum sets.
+\end{proof}
+
+\lead{Closed form without search}
+For $a=1,2$ let $N_a=1+\lfloor(n-a)/2\rfloor$,
+$x_a=(d-T_a)/((1+\tau)(1+2g))$, and $[x]_N=\min(N,\max(0,x))$.
+Since $T_{j+2}-T_j=(1+\tau)(1+2g)$,
+\[
+ L(T)=\sum_{a=1}^2[\lceil x_a\rceil]_{N_a},\qquad
+ R(T)=\sum_{a=1}^2[1+\lfloor x_a\rfloor]_{N_a}.
+\]
+These formulas count the terms of two arithmetic progressions.
+They include coincident thresholds at $g=0$. The untolled worst cost is
+$W_d(R(A))$ because $W_d$ is convex on integers and each step within
+the equilibrium interval has difference $B_j-A_j\ge0$.
+\newpage
+\sect{Exactly when does the bridge hurt?}
+For $1\le j\le n$ define
+\begin{align}
+ H_j&=\frac{Q_j-Q_0}{j}+gj
+ =n+\left(\tfrac12+g\right)j+\frac{\p_{n+j}-\p_n}{2j},\label{hj}\\
+ \gamma_j&=\frac{n-1-\p_{n+j+1}}2+
+               \frac{\p_{n+j}-\p_n}{2j}\qquad(j<n).\label{gam}
+\end{align}
+We count connected components in the real parameter line, with the
+same endpoint conventions for rational data.
+\begin{thm}[Sharp separation thresholds]\label{split}
+In the untolled game, harm occurs at some equilibrium precisely on
+\[
+ \bigcup_{j=1}^{n} \bigl([A_j,A_{j+1}]\cap(-\infty,H_j)\bigr).
+\]
+Harm occurs at every equilibrium precisely when $L(A)>0$ and
+$d<H_{L(A)}$. The numbers of connected components in these two
+sets, respectively, are
+\[
+ 1+\#\{1\le j<n:g>\gamma_j\},\qquad
+ 1+\#\{1\le j<n:g\ge\gamma_j\}.
+\]
+Put $b=\lfloor n/2\rfloor$. There are $n$ components exactly for
+$g>b$ in the first case and $g\ge b$ in the second.
+\end{thm}
+\begin{proof}
+Subtracting the pre-opening cost gives
+$W_d(j)-W_d(0)=j(H_j-d)$ for $j>0$. Apply Theorem~\ref{band}.
+The smallest equilibrium load has the lowest equilibrium cost, proving
+the universal test. Moreover,
+\[
+ H_j-A_j=\frac{n-\p_{n+j}}2+
+             \frac{\p_{n+j}-\p_n}{2j}\ge\frac{n-2}2>0.
+\]
+Each entry therefore starts a harmful equilibrium. Consecutive entries
+leave an open gap exactly when $H_j<A_{j+1}$, or $g>\gamma_j$ by
+subtraction. No earlier band can cover this gap. At equality the next
+load is harmful at the contact point, and the previous one is neutral.
+For universal harm the point is missing, splitting that set as well.
+More explicitly, when $g>0$ the smallest equilibrium count is $j$
+on $(A_j,A_{j+1}]$. Each such interval has a nonempty harmful initial
+part. For $j<n$ its right endpoint is included exactly when $g<\gamma_j$.
+
+When $g=0$, some bands have zero width. Here every $\gamma_j>0$
+by~\eqref{gam}, so all loads tied at any entry after the first are
+harmful except for a possible zero load at the first. The sets run from
+$A_1$ to $H_n$, excluding $H_n$ and including $A_1$ only for possible
+harm. For the sharp cutoff, let $r=\p_n$ and $s=\p_{n+j}$.
+Then $2(\gamma_j-b)=s+r-2+(s-r)/j$. It lies in $[-2,0]$ since $r,s\in\{0,1\}$.
+Indices 1 and 2 attain opposite endpoints for either parity of $n$.
+Thus the largest threshold is $b$ and the smallest is $b-1$.
+\end{proof}
+\newpage
+\sect{Six travelers and a moving endpoint}
+With $n=6$ the separation thresholds in increasing load order are
+$3,2,8/3,2,13/5$. The earliest gaps occur after the second and fourth
+entries. At $g=2$ these are missing points only for universal harm.
+At $g=3$ the first two bands still touch for possible harm. Any
+further increase separates all six.
+\begin{center}
+\input{windows.tex}
+
+\begin{minipage}{.92\linewidth}\small
+\textbf{Figure 2.} Possible harm as a function of $d$, with the same
+horizontal scale in each row. Filled dots mark entry thresholds.
+Hollow dots mark excluded ends of connected components.
+Overlapping dots at $g=0$ represent simultaneous entries.
+\end{minipage}
+\end{center}
+At $g=5$, substituting into the three schedules gives
+\begin{center}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Bridge count $j$&1&2&3&4&5&6\\\midrule
+Entry $A_j$&9&14&20&25&31&36\\
+Neutrality $H_j$&12&17&$68/3$&28&$168/5$&39\\
+Social step $B_j$&12&22&34&44&56&66\\
+\bottomrule
+\end{tabular}
+\end{center}
+Thus the first two harmful intervals are $[9,12)$ and $[14,17)$.
+At $d=13$ the unique equilibrium count is one, saving one unit.
+At $d=14$, one and two are both equilibrium counts. The former
+saves two units and the latter loses six. The very same road can
+improve or worsen equilibrium delay at this parameter.
+
+\lead{Why the reversals occur}
+Within a band the difference from the old cost has derivative $-j$.
+At the entry of load $j$ the difference between the new and previous
+cost is $B_j-A_j=k_j-1+g(j-1)$. This is the unpriced externality.
+A large slope increases the jump but also delays the next entry.
+Equation~\eqref{gam} measures which effect prevails for each adjacent
+pair. A single continuum-style interval cannot encode these reversals.
+\newpage
+\sect{The worst equilibrium for each bridge slope}
+Let $\PoA_n(g,d)$ be the largest equilibrium total divided by the least
+feasible total, all untolled. The denominator is positive. Theorem~\ref{band}
+gives $W_d(R(A))/W_d(L(B))$. Maximizing over $d$ requires comparing
+different denominators at different equilibria.
+
+\begin{thm}[Full-entry extremum]\label{peak}
+For fixed $n\ge4$ and $g\ge0$, put $a=A_n=(1+g)n$ and evaluate
+$m=L(B)$ at $d=a$. Then
+\[
+ \max_{d\ge0}\PoA_n(g,d)
+ =\frac{(2+g)n^2}{Q_m+gm^2+a(n-m)}.
+\]
+The maximum is attained at $d=a$ by the all-bridge equilibrium.
+\end{thm}
+\noindent
+We prove this by bounding the fraction of the equilibrium cost that
+can be saved. This normalization allows a comparison between different
+bridge loads even when the optimal load changes. Write
+\[
+ D_j=n+(1+g)j,\qquad
+ G_j(h)=W_{A_j}(j)-W_{A_j}(j-h),\qquad 0\le h\le j.
+\]
+Direct expansion gives
+\begin{align}
+ W_{A_j}(j)&=nD_j+\tfrac12\p_{n+j}(n-j+1),\label{onset}\\
+ G_j(h)&=h\bigl(n/2+(\tfrac12+g)j\bigr)-(\tfrac12+g)h^2
+ -\tfrac12\bigl((h-1)\p_{n+j}+\p_{n+j-h}\bigr),\label{gain}\\
+ G_n(h)&=h(1+g)n-(\tfrac12+g)h^2-\p_h/2.\label{end}
+\end{align}
+These identities use $2k_j=n+j+\p_{n+j}$ and $\p_{2n-h}=\p_h$.
+
+\begin{lem}[Comparison at entry]\label{comp}
+For $1\le h\le j\le n$,
+\[
+ D_nG_j(h)\le
+ \begin{cases}
+ D_jG_n(h)&h\ge2,\\
+ D_jG_n(2)&h=1.
+ \end{cases}
+\]
+\end{lem}
+\begin{proof}
+Put $U_h=(\tfrac12+g)h^2+\p_h/2$. Subtracting
+$D_nG_j(h)$ from $D_jG_n(h)$ yields
+\[
+ \frac{hgn(n-j)}2+(D_n-D_j)U_h+
+ \frac{D_n}2\bigl((h-1)\p_{n+j}+\p_{n+j-h}-\p_h\bigr).
+\]
+For $h\ge2$ the bracket vanishes if $n+j$ is even and is
+nonnegative otherwise. The other terms are nonnegative.
+\newpage
+\noindent For $h=1$ the bracket can be $-1$. The resulting possible deficit
+$D_n/2$ is covered by
+\[
+ D_j\bigl(G_n(2)-G_n(1)\bigr)
+ =D_j\bigl(n-1+(n-3)g\bigr)
+ \ge n(1+g)\ge D_n/2.
+\]
+The first inequality uses $n\ge4$. This proves the comparison.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{peak}]
+Let $N=W_a(n)=nD_n$, $M=W_a(m)$ and $\rho=(N-M)/N$.
+Since $m$ is optimal, $G_n(i)\le\rho N$ for each $i$.
+For every positive $j$, Lemma~\ref{comp} and~\eqref{onset} give
+\[
+ G_j(h)\le\rho nD_j\le\rho W_{A_j}(j)
+ \qquad (0\le h\le j).
+\]
+The zero case follows directly. If $j$ is an equilibrium at $d$,
+then $d\ge A_j$. Relative to entry, the saving from removing $h$
+bridge users falls by $h(d-A_j)$ while total cost increases by
+$(n-j)(d-A_j)$. Thus no lower load saves more than $\rho W_d(j)$.
+
+Nor can a higher load improve the total. If $j<n$ then
+$d\le A_{j+1}\le B_{j+1}$ and all subsequent social increments are
+nonnegative. This also handles $j=0$. Unbalanced comparisons can only
+cost more. Consequently every feasible total is at least
+$(1-\rho)W_d(j)$, which gives the bound $N/M$. At $d=a$ the
+equilibrium $j=n$ and optimum $m$ give equality.
+\end{proof}
+
+\lead{A threshold for any target ratio}
+For a fixed level $\lambda\ge1$ the test $\PoA_n(g,d)>\lambda$
+can be made without division by an unknown optimum. Intersect the
+bands $A_i\le d\le A_{i+1}$ and $B_j\le d\le B_{j+1}$.
+On each intersection retain exactly the points satisfying
+\[
+ d\bigl(\lambda(n-j)-(n-i)\bigr)
+ <Q_i+gi^2-\lambda(Q_j+gj^2).
+\]
+Take the union over $i,j$. A zero coefficient gives either the
+whole intersection or none. A negative coefficient reverses the
+direction on division. Theorem~\ref{peak} identifies exactly when this
+union is empty. This test permits ties at every band boundary.
+
+\lead{Example}
+At $n=6,g=5,d=36$, the all-bridge total is $252$.
+The table in Section 6 gives $m=3$ and optimum
+$41+45+108=194$. The largest ratio at this slope is $126/97$.
+At the same parameter the unbridged total is $234$. The harm ratio
+$252/234$ compares to a different benchmark.
+\newpage
+\sect{Parity and a series-parallel control}
+\begin{cor}\label{uniform}
+The sharp uniform bound over $d,g\ge0$ is
+$4n^2/(3n^2+\p_n)$. The same bound holds sharply on a series of
+parallel two-link stages, each offering a constant and a linear edge. Ratios require positive optimal cost.
+\end{cor}
+\begin{proof}
+At $a=(1+g)n$ split the comparison cost into
+\[
+ W_a(y)=Q_y+n(n-y)+g\bigl(n^2-y(n-y)\bigr).
+\]
+The first two terms sum to at least $(3n^2+\p_n)/2$ because
+$y^2+\p_{n+y}\ge\p_n$. The bracket is at least
+$n^2-\lfloor n^2/4\rfloor=(3n^2+\p_n)/4$. Apply
+Theorem~\ref{peak}. Equality holds for $g=0,d=n,y=0$.
+
+For the parallel stage let an edge of delay $k$ be added to an
+edge of delay $d$. Its equilibrium load $z$ satisfies $z\le d$ when
+positive and $d\le z+1$ when $z<n$. Thus $S_d(z)=z^2+d(n-z)$
+never exceeds the old $nd$, with equality exactly for $z=0$ or
+$d=z$. The social step is $2z-1-d$, giving the same marginal-toll
+test as before. Higher loads cannot improve on equilibrium. For $y<z$
+the saving is largest at $d=z$, when it is $y(z-y)$ and the
+equilibrium cost is smallest at $nz$. Since
+$n y(z-y)\le z y(n-y)\le z\lfloor n^2/4\rfloor$, the claimed
+ratio follows. Take $d=z=n$ and $y=\lfloor n/2\rfloor$ for equality.
+Independent stage choices make deviations and minimization coordinatewise.
+Summing the bounds also allows separate positive stage scales.
+\end{proof}
+\begin{center}
+\input{peaks.tex}
+
+\begin{minipage}{.94\linewidth}\small
+\textbf{Figure 3.} Worst pure ratio at fixed slope from Theorem~\ref{peak}.
+Lines join rational evaluations spaced by $1/40$. The change in optimal
+bridge count makes the maximum nonmonotone. At $g=0$ the values are
+$49/37$ and $4/3$. At $g=2$ they are $49/38$ and $256/199$.
+\end{minipage}
+\end{center}
+\newpage
+\sect{Verification and reproducibility}
+The formal development uses Lean 4.33.1 and Mathlib at the matching
+release. Loads and indices are natural numbers. Prices, potentials,
+transfer multipliers and the comparisons after clearing denominators
+are rational. Each proof is checked for arbitrary parameters satisfying
+its hypotheses.
+
+\begin{center}\small
+\begin{tabular}{@{}p{.385\linewidth}p{.56\linewidth}@{}}
+\toprule
+Mathematical assertion & Selected Lean declarations\\\midrule
+Exact identity and uniqueness & \id{rosenthal}, \id{exact_iff}\\
+Nash test and existence & \id{nash_iff}, \id{exists_nash}\\
+Marginal prices and potential & \id{marginal_unique}, \id{pigou_exact}\\
+Six deviations and balance & \id{six_iff}, \id{balance}\\
+Optimality and necessity & \id{band_best}, \id{pigou_optimal}, \id{sharp_toll}\\
+Harm at a specified load & \id{braess_threshold}, \id{window_nonempty}\\
+Gap and separation & \id{gap_split}, \id{gamma_extrema}, \id{all_gaps}\\
+Parity and entry savings & \id{Q_formula}, \id{onset_cost}, \id{gain}, \id{end_gain}\\
+Comparison lemma & \id{compare_gain}, \id{compare_one}\\
+Fixed slope bound and witness & \id{sharp_poa}, \id{worst_case}, \id{attained}\\
+Uniform bound and witness & \id{uniform_poa}, \id{uniform_attained}\\
+Parallel stage & \id{sp_no_harm}, \id{sp_pigou}, \id{sp_bound}, \id{sp_attained}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\lead{Scope of the certificates}
+The abstract game uses a common finite action type with player-dependent
+incidence. A common type can index different menus by repeating actions.
+The network proof starts separately with the six inequalities of Section 3,
+ordered loads and feasibility. Its optimality theorem quantifies over
+all feasible ordered comparison loads. The price bound compares
+cross-products with any minimizing count in the terminal band.
+The path interpretation, progression counts, connected-component
+argument and series composition are given in the text. They are distinct
+from the declarations in the table.
+
+\lead{Independent calculation}
+The accompanying program constructs path populations, evaluates
+post-switch edge bills and intersects the resulting linear inequalities
+in $d$. It checks every breakpoint and a representative of each open
+cell for the specified finite families. It also compares the entire
+optimal set by enumeration. For $4\le n\le10$, slopes including
+the separation equalities, and multipliers $0,1/2,1,3/2$, the run
+checks 44,096 moves, 35,464 equilibrium sets and 112 component counts. No plot coordinates
+enter these comparisons.
+
+\lead{Replay}
+Run \id{lake build}, then \id{lake env lean Audit.lean} to reproduce
+the dependency report. All 41 printed theorems use only
+\id{propext}, \id{Classical.choice} and \id{Quot.sound}.
+The command \id{python3 verify.py} checks the saved report and
+regenerates the figure inputs. The build script also typesets this paper.
+\newpage
+\sect{Relation to prior results and limits}
+Rosenthal's potential \cite{rosenthal} and the framework of Monderer
+and Shapley \cite{ms} supply the starting point. Our equivalence concerns
+potentials for a fixed incidence game. It does not require the general
+representation of potential games as congestion games. The atomic
+bridge example in Tardos's notes \cite{tardos} already exhibits several
+equilibrium loads at a tie. Theorem~\ref{band} retains every such load
+when the bridge itself becomes congested.
+
+Pas and Principio \cite{pas} describe dependence of the classical
+traffic paradox on demand and link parameters. Here the population
+is fixed and indivisible. The repeated reversals in Theorem~\ref{split}
+come from comparing an entry threshold with the previous load's
+neutrality threshold. A tie can change the number of components
+without creating an open gap.
+
+Fotakis \cite{fotakis} bounds pure inefficiency for extension-parallel
+networks. Our added arc gives a directed Wheatstone network outside
+that class. The fixed-slope extremum and its parity correction address
+a narrower parametric question. For comparison, Fotakis and Spirakis
+\cite{fs} study cost-balancing tolls. We use discrete marginal prices.
+Their potential interpretation and the limitations of marginal pricing
+in general atomic games are discussed by Meir and Parkes \cite{meir}
+and Paccagnan et al.\ \cite{tax}. Our implementation result relies on
+the ordered two-load reduction. Unequal outer slopes, heterogeneous
+weights, mixed equilibria and unrestricted series-parallel networks
+are outside the claims.
+
+\begingroup\small
+\begin{thebibliography}{99}\setlength{\itemsep}{2pt}
+\bibitem{braess} D. Braess, A. Nagurney and T. Wakolbinger.
+\href{https://doi.org/10.1287/trsc.1050.0127}{On a paradox of traffic planning}.
+\emph{Transportation Science} 39 (2005), 446--450.
+\bibitem{rosenthal} R. W. Rosenthal.
+\href{https://doi.org/10.1007/BF01737559}{A class of games possessing pure-strategy Nash equilibria}.
+\emph{International Journal of Game Theory} 2 (1973), 65--67.
+\bibitem{meir} R. Meir and D. C. Parkes.
+\href{https://ceur-ws.org/Vol-1678/paper3.pdf}{When are marginal congestion tolls optimal?}
+\emph{Agents in Traffic and Transportation}, 2016.
+\bibitem{ms} D. Monderer and L. S. Shapley.
+\href{https://doi.org/10.1006/game.1996.0044}{Potential games}.
+\emph{Games and Economic Behavior} 14 (1996), 124--143.
+\bibitem{tardos} É. Tardos.
+\href{https://www.cs.cornell.edu/courses/cs6840/2017sp/lecnotes/lec02.pdf}{Algorithmic game theory, Lecture 2}.
+Cornell University, January 2017. Notes by A. J. Liu.
+\bibitem{pas} E. I. Pas and S. L. Principio.
+\href{https://doi.org/10.1016/S0191-2615(96)00024-0}{Braess' paradox: Some new insights}.
+\emph{Transportation Research Part B} 31 (1997), 265--276.
+\bibitem{fotakis} D. Fotakis.
+\href{https://doi.org/10.1007/s00224-009-9205-7}{Congestion games with linearly independent paths: convergence time and price of anarchy}.
+\emph{Theory of Computing Systems} 47 (2010), 113--136.
+\bibitem{fs} D. Fotakis and P. G. Spirakis.
+\href{https://doi.org/10.1080/15427951.2008.10129175}{Cost-balancing tolls for atomic network congestion games}.
+\emph{Internet Mathematics} 5 (2008), 343--363.
+\bibitem{tax} D. Paccagnan, R. Chandan, B. L. Ferguson and J. R. Marden.
+\href{https://arxiv.org/abs/1911.09806}{Optimal taxes in atomic congestion games}. arXiv:1911.09806.
+\end{thebibliography}
+\endgroup
+\end{document}

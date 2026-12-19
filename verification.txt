@@ -1,0 +1,7 @@
+PASS  41 theorem receipts and source scan
+PASS  112 component counts
+PASS  44096 deviations
+PASS  35464 equilibrium sets
+PASS  63 families
+PASS  8866 parameter cells and points
+PASS  windows.tex and peaks.tex
